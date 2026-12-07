@@ -156,6 +156,8 @@
         ${a.artista || a.ano ? `<p class="pop-by">${esc(a.artista)}${a.artista && a.ano ? " · " : ""}${esc(a.ano)}</p>` : ""}
         ${a.desc ? `<p>${esc(a.desc)}</p>` : ""}
         ${a.end ? `<p class="pop-end">${esc(a.end)}</p>` : ""}
+        ${a.nota ? `<p class="pop-nota">${stars(a.nota[0])} <b>${fmtNota(a.nota[0])}</b> <span>(${a.nota[1]})</span></p>` : ""}
+        ${a.galeria ? `<button type="button" class="pop-more" data-arte="${a._i}">ver ${a.galeria[1] > 1 ? `${a.galeria[1]} fotos` : "foto"}${a.comentarios ? " e comentários" : ""} →</button>` : ""}
         <p class="pop-links">
           <a href="${route}" target="_blank" rel="noopener">como chegar ↗</a>
           ${a.insta ? `<a href="${esc(a.insta)}" target="_blank" rel="noopener">instagram ↗</a>` : ""}
@@ -163,6 +165,89 @@
       </div>
     </article>`;
   }
+
+  /* ---------- painel do lugar: fotos e comentários ---------- */
+  const fmtNota = (n) => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const stars = (n) => `<span class="stars" style="--n:${n}" aria-label="${fmtNota(n)} de 5 estrelas">★★★★★</span>`;
+  const sheet = document.getElementById("place");
+  let ARTS = [];
+
+  function openPlace(a) {
+    if (!sheet || !sheet.showModal) return;
+    const [pasta, n] = a.galeria;
+    const src = (i, p) => `assets/artes/${pasta}/${i + 1}${p ? "-p" : ""}.jpg`;
+    const [lat, lng] = a.pos;
+    const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.mapsQ || a.nome)}`;
+    const coms = a.comentarios || [];
+    sheet.innerHTML = `
+      <button type="button" class="pl-close" aria-label="Fechar">×</button>
+      <figure class="pl-view">
+        <img src="${src(0)}" alt="Foto 1 de ${esc(a.nome)}">
+        ${n > 1 ? `<button type="button" class="pl-nav prev" aria-label="Foto anterior">‹</button>
+        <button type="button" class="pl-nav next" aria-label="Próxima foto">›</button>
+        <figcaption><b>1</b> / ${n}</figcaption>` : ""}
+      </figure>
+      ${n > 1 ? `<div class="pl-thumbs">${Array.from({ length: n }, (_, i) =>
+        `<button type="button" data-i="${i}" aria-label="Ver foto ${i + 1}"${i ? "" : ' class="on"'}><img src="${src(i, 1)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+      <div class="pl-body">
+        <h3>${esc(a.nome)}</h3>
+        ${a.nota ? `<p class="pl-nota"><b>${fmtNota(a.nota[0])}</b> ${stars(a.nota[0])} <span>${a.nota[1]} ${a.nota[1] === 1 ? "avaliação" : "avaliações"} no Google</span></p>` : ""}
+        ${a.artista || a.end ? `<p class="pl-info">${[a.artista, a.end].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
+        <p class="pl-links">
+          <a class="btn btn-solid" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">Como chegar</a>
+          <a class="btn btn-ghost" href="${gmaps}" target="_blank" rel="noopener">Abrir no Google Maps</a>
+        </p>
+        ${coms.length ? `<h4>O que a galera diz</h4>
+        <ul class="pl-coms">${coms.map(([autor, nota, texto]) => `<li>
+          <p class="pl-who"><i aria-hidden="true">${esc(autor.trim()[0].toUpperCase())}</i><b>${esc(autor)}</b>${stars(nota)}</p>
+          <p class="pl-txt${texto.length > 220 ? " long" : ""}">${esc(texto).replace(/\n+/g, "<br><br>")}</p>
+          ${texto.length > 220 ? `<button type="button" class="pl-more">ler mais</button>` : ""}
+        </li>`).join("")}</ul>` : ""}
+        <p class="pl-src">Fotos e avaliações tiradas do <a href="${gmaps}" target="_blank" rel="noopener">Google Maps</a>.</p>
+      </div>`;
+
+    let cur = 0;
+    const big = sheet.querySelector(".pl-view img"), num = sheet.querySelector(".pl-view b");
+    const thumbs = [...sheet.querySelectorAll(".pl-thumbs button")];
+    const show = (i) => {
+      cur = (i + n) % n;
+      big.src = src(cur); big.alt = `Foto ${cur + 1} de ${a.nome}`;
+      if (num) num.textContent = cur + 1;
+      thumbs.forEach((t, k) => t.classList.toggle("on", k === cur));
+      thumbs[cur]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    };
+    sheet.onclick = (e) => {
+      const t = e.target;
+      if (t === sheet || t.closest(".pl-close")) return sheet.close();
+      if (t.closest(".prev")) return show(cur - 1);
+      if (t.closest(".next")) return show(cur + 1);
+      const th = t.closest(".pl-thumbs button");
+      if (th) return show(+th.dataset.i);
+      const more = t.closest(".pl-more");
+      if (more) { more.previousElementSibling.classList.remove("long"); more.remove(); }
+    };
+    sheet.onkeydown = (e) => {
+      if (e.key === "ArrowLeft") show(cur - 1);
+      if (e.key === "ArrowRight") show(cur + 1);
+    };
+    // arrastar a foto para o lado troca de foto no celular
+    let x0 = null;
+    big.parentElement.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
+    big.parentElement.ontouchend = (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+      x0 = null;
+    };
+    sheet.showModal();
+    sheet.scrollTop = 0;
+  }
+
+  // o Leaflet segura o clique dentro do balão, então ouvimos na fase de captura
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest(".pop-more");
+    if (b) openPlace(ARTS[+b.dataset.arte]);
+  }, true);
 
   // projetos do coletivo (projetos-dados.js) que já têm lugar no mapa
   const PROJS = (window.PROJETOS || []).filter((p) => p.pos);
@@ -189,6 +274,8 @@
 
   function render(arts, failed) {
     const markers = [];
+    ARTS = arts;
+    arts.forEach((a, i) => { a._i = i; });
     const pick = new URLSearchParams(location.search).get("p");
     const add = (pos, icon, title, html, label, sub, tag) => {
       const m = L.marker(pos, { icon, title }).addTo(map)
