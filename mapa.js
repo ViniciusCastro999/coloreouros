@@ -32,6 +32,16 @@
   }).addTo(map);
 
   const pin = (n) => L.divIcon({ className: "pin", html: `<span>${n}</span>`, iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18] });
+  const STAR = `<svg><use href="#star"/></svg>`;
+  // pin com foto redonda e um selo (número da arte ou estrela de projeto)
+  const photoPin = (foto, selo, proj) => L.divIcon({
+    className: `pin pin-ph${proj ? " is-proj" : ""}`,
+    html: `<span class="ph"><img src="${esc(foto)}" alt=""></span><em>${selo}</em>`,
+    iconSize: [52, 52], iconAnchor: [26, 26], popupAnchor: [0, -24],
+  });
+  const listIco = (foto, selo, proj) => foto
+    ? `<i class="li-ph${proj ? " is-proj" : ""}"><img src="${esc(foto)}" alt="" loading="lazy"><em>${selo}</em></i>`
+    : `<i${proj ? ` class="li-proj"` : ""}>${selo}</i>`;
 
   /* ---------- leitura da planilha ---------- */
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv` +
@@ -198,10 +208,11 @@
 
     let opened = null;
     PROJS.forEach((p) => {
-      const m = add(p.pos, projPin, p.titulo, projPopup(p), p.titulo, `projeto · ${p.curto}`, `<i class="li-proj"><svg><use href="#star"/></svg></i>`);
+      const foto = p.fotos[0] && p.fotos[0].src;
+      const m = add(p.pos, foto ? photoPin(foto, STAR, true) : projPin, p.titulo, projPopup(p), p.titulo, `projeto · ${p.curto}`, listIco(foto, STAR, true));
       if (p.id === pick) opened = { m, p };
     });
-    arts.forEach((a, i) => add(a.pos, pin(i + 1), a.nome, popup(a), a.nome, a.artista, `<i>${i + 1}</i>`));
+    arts.forEach((a, i) => add(a.pos, a.foto ? photoPin(a.foto, i + 1) : pin(i + 1), a.nome, popup(a), a.nome, a.artista, listIco(a.foto, i + 1)));
 
     const parts = [];
     if (PROJS.length) parts.push(`<b>${PROJS.length}</b> ${PROJS.length === 1 ? "projeto" : "projetos"}`);
@@ -210,17 +221,22 @@
       : parts.length ? `${parts.join(" e ")} no mapa` : "As primeiras artes chegam ao mapa em breve.";
     if (!markers.length) return;
 
-    map.fitBounds(L.featureGroup(markers).getBounds().pad(0.25), { maxZoom: 16 });
+    // pontos longe do centro (zona rural) não puxam o enquadramento inicial
+    const perto = markers.filter((m) => map.distance(m.getLatLng(), CENTER) < 3000);
+    map.fitBounds(L.featureGroup(perto.length ? perto : markers).getBounds().pad(0.2), { maxZoom: 16 });
     if (opened) {
       // veio de "ver no mapa" na página de projetos
       setTimeout(() => { map.setView(opened.p.pos, opened.p.aprox ? 14 : 17); opened.m.openPopup(); }, 900);
     }
   }
 
+  // artes fixas (artes-dados.js) vêm antes das da planilha
+  const FIXAS = (window.ARTES || []).filter((a) => a.pos);
+
   fetch(url)
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then((t) => render(toArts(parseCSV(t))))
-    .catch(() => render([], true));
+    .then((t) => render([...FIXAS, ...toArts(parseCSV(t))]))
+    .catch(() => render(FIXAS, true));
 
   // o Leaflet precisa recalcular o tamanho quando a seção aparece animada
   new IntersectionObserver((es, o) => {

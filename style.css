@@ -680,3 +680,28 @@ html, body { overflow-x: clip; }
 .pop-soon { display: grid; place-items: center; }
 .pop-soon b { font: 400 2.6rem/1 var(--display); color: var(--cream-2); text-transform: uppercase; text-shadow: 2px 3px 0 var(--green); }
 @media (prefers-reduced-motion: reduce) { .pin-proj svg { animation: none; } }
+
+/* pins e lista com foto */
+.pin-ph .ph {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--cream);
+  border: 4px solid var(--orange); box-shadow: 0 0 0 3px var(--cream-2), 3px 4px 0 3px var(--green);
+  transition: transform .3s cubic-bezier(.3,1.8,.5,1);
+  animation: pinIn .7s cubic-bezier(.2,1.7,.4,1) both;
+}
+.pin-ph.is-proj .ph { border-color: var(--green); box-shadow: 0 0 0 3px var(--mint), 3px 4px 0 3px var(--orange); }
+.pin-ph .ph img, .map-list .li-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pin-ph:hover .ph { transform: scale(1.15) rotate(-6deg); }
+.pin-ph em, .map-list .li-ph em {
+  position: absolute; right: -6px; top: -6px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font: 400 12px var(--display); font-style: normal;
+  background: var(--green); color: var(--cream-2); border: 2px solid var(--cream-2);
+  animation: pinIn .7s .15s cubic-bezier(.2,1.7,.4,1) both;
+}
+.pin-ph.is-proj em, .map-list .li-ph.is-proj em { background: var(--orange); }
+.pin-ph em svg, .map-list .li-ph em svg { width: 14px; height: 14px; color: var(--cream-2); }
+.pin-ph:hover { z-index: 1000 !important; }
+.map-list i.li-ph { position: relative; width: 42px; height: 42px; padding: 0; overflow: visible; background: var(--cream); border: 3px solid var(--orange); box-shadow: 2px 3px 0 var(--green); }
+.map-list i.li-ph img { position: absolute; inset: 0; border-radius: 50%; }
+.map-list i.li-ph.is-proj { border-color: var(--green); box-shadow: 2px 3px 0 var(--orange); }
+.map-list .li-ph em { width: 18px; height: 18px; font-size: 10px; right: -7px; top: -7px; }
+.map-list .li-ph em svg { width: 11px; height: 11px; }
