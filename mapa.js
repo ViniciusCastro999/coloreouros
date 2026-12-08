@@ -157,10 +157,10 @@
         ${a.desc ? `<p>${esc(a.desc)}</p>` : ""}
         ${a.end ? `<p class="pop-end">${esc(a.end)}</p>` : ""}
         ${a.nota ? `<p class="pop-nota">${stars(a.nota[0])} <b>${fmtNota(a.nota[0])}</b> <span>(${a.nota[1]})</span></p>` : ""}
-        ${a.galeria ? `<button type="button" class="pop-more" data-arte="${a._i}">ver ${a.galeria[1] > 1 ? `${a.galeria[1]} fotos` : "foto"}${a.comentarios ? " e comentários" : ""} →</button>` : ""}
+        ${a.galeria ? `<button type="button" class="pop-more" data-arte="${a._i}">${a.comentarios ? "Fotos e avaliações" : a.galeria[1] > 1 ? "Ver fotos" : "Ver foto"}</button>` : ""}
         <p class="pop-links">
-          <a href="${route}" target="_blank" rel="noopener">como chegar ↗</a>
-          ${a.insta ? `<a href="${esc(a.insta)}" target="_blank" rel="noopener">instagram ↗</a>` : ""}
+          <a href="${route}" target="_blank" rel="noopener">Como chegar ↗</a>
+          ${a.insta ? `<a href="${esc(a.insta)}" target="_blank" rel="noopener">Instagram ↗</a>` : ""}
         </p>
       </div>
     </article>`;
@@ -197,13 +197,13 @@
           <a class="btn btn-solid" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">Como chegar</a>
           <a class="btn btn-ghost" href="${gmaps}" target="_blank" rel="noopener">Abrir no Google Maps</a>
         </p>
-        ${coms.length ? `<h4>O que a galera diz</h4>
+        ${coms.length ? `<h4>Avaliações</h4>
         <ul class="pl-coms">${coms.map(([autor, nota, texto]) => `<li>
           <p class="pl-who"><i aria-hidden="true">${esc(autor.trim()[0].toUpperCase())}</i><b>${esc(autor)}</b>${stars(nota)}</p>
           <p class="pl-txt${texto.length > 220 ? " long" : ""}">${esc(texto).replace(/\n+/g, "<br><br>")}</p>
-          ${texto.length > 220 ? `<button type="button" class="pl-more">ler mais</button>` : ""}
+          ${texto.length > 220 ? `<button type="button" class="pl-more">Ler mais</button>` : ""}
         </li>`).join("")}</ul>` : ""}
-        <p class="pl-src">Fotos e avaliações tiradas do <a href="${gmaps}" target="_blank" rel="noopener">Google Maps</a>.</p>
+        <p class="pl-src">Fotos e avaliações: <a href="${gmaps}" target="_blank" rel="noopener">Google Maps</a>.</p>
       </div>`;
 
     let cur = 0;
@@ -265,8 +265,8 @@
         <p>${esc(p.resumo)}</p>
         <p class="pop-end">${esc(p.lugar)}${p.aprox ? " (local aproximado)" : ""}</p>
         <p class="pop-links">
-          <a href="projetos.html#${p.id}">ver projeto →</a>
-          ${p.aprox ? "" : `<a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">como chegar ↗</a>`}
+          <a href="projetos.html#${p.id}">Ver projeto</a>
+          ${p.aprox ? "" : `<a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">Como chegar ↗</a>`}
         </p>
       </div>
     </article>`;

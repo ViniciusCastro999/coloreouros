@@ -96,7 +96,9 @@
   const hint = document.querySelector(".paint-hint");
   let color = 0, last = null, painted = 0;
 
-  if (touch && hint) hint.lastChild.textContent = "toca na parede e colore";
+  if (touch && hint) hint.lastChild.textContent = "toque para pintar";
+  const ch = document.querySelector(".click-hint");
+  if (touch && ch) ch.textContent = "toque para pintar";
 
   function strokeTo(x, y, size = 22) {
     const c = COLORS[color % COLORS.length];
